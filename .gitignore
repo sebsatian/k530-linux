@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Snapshots of a keyboard's state, made by k530ctl before every write. Personal to each unit.
+backups/
+backup-*.json
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

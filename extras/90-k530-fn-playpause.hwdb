@@ -1,0 +1,8 @@
+# Redragon K530 (0c45:5004): Fn+N-tilde sends PageUp (scancode 0x7004b), and the
+# keyboard has no other PageUp key, so turning PageUp into Play/Pause makes
+# Fn+N-tilde control the player. Remove this file to undo it.
+#
+# Install:  sudo cp extras/90-k530-fn-playpause.hwdb /etc/udev/hwdb.d/
+#           sudo systemd-hwdb update && sudo udevadm trigger --subsystem-match=input
+evdev:input:b0003v0C45p5004*
+ KEYBOARD_KEY_7004b=playpause

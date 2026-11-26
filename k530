@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launcher: runs k530ctl with sudo from any folder.   ./k530 effects   ./k530 brightness 2 --apply
+exec sudo python3 -B "$(dirname "$(readlink -f "$0")")/k530ctl.py" "$@"

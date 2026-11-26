@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redragon K530</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d8d8de;--acc:#4f46e5;--accink:#fff;--ok:#12805c;--bad:#c0262d;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212124;--ink:#f2f2f4;--mute:#a0a0a8;--line:#38383e;--acc:#8b86ff;--accink:#14141a;--ok:#4cc79a;--bad:#ff7b82;--warn:#f0b35a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.pill.on{color:var(--ok);border-color:var(--ok)}
+.grow{flex:1}
+label.exp{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--warn)}
+nav{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;color:var(--mute);font:inherit;cursor:pointer}
+nav button.on{background:var(--card);color:var(--ink);border-color:var(--line)}
+main{padding:0 20px 20px}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px}
+section.on{display:block}
+.row{display:grid;grid-template-columns:150px 1fr auto;gap:10px 14px;align-items:center;margin:12px 0}
+.row .k{color:var(--mute)}
+select,input[type=number],input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=color]{width:56px;height:34px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+button.btn{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--accink);cursor:pointer}
+button.btn.sec{background:none;color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+.tag{font-size:12px;color:var(--warn);margin-left:6px}
+.tag.ok{color:var(--ok)}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.trial{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px;color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px}
+.card.act{border-color:var(--acc)}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:3px 0;color:var(--mute);font-size:13px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--line)}
+.kb{display:grid;grid-template-columns:repeat(21,minmax(38px,1fr));gap:4px;overflow-x:auto;padding-bottom:6px}
+.kb button{height:40px;font:12px system-ui;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
+.kb button.sel{outline:2px solid var(--acc);background:var(--card)}
+.kb button.mod{color:var(--mute)}
+.kb button.fn{color:var(--warn)}
+.editor{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+ul.bk{list-style:none;padding:0;margin:10px 0}
+ul.bk li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font:13px ui-monospace,Consolas,monospace}
+ul.bk li span{flex:1;overflow:hidden;text-overflow:ellipsis}
+pre#log{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto;font:12px/1.4 ui-monospace,Consolas,monospace;margin:0;white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+#toast.err{background:var(--bad);color:#fff}
+#nodev{display:none;padding:16px 20px;color:var(--bad)}
+@media (max-width:640px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Redragon K530</h1>
+  <span class="pill" id="usb">sin conexión</span>
+  <span class="pill" id="active">perfil -</span>
+  <span class="grow"></span>
+  <label class="exp"><input type="checkbox" id="exp"> Permitir operaciones experimentales</label>
+</header>
+<div id="nodev"></div>
+<nav id="tabs">
+  <button data-t="luces" class="on">Luces</button>
+  <button data-t="teclas">Teclas</button>
+  <button data-t="perfiles">Perfiles</button>
+  <button data-t="respaldos">Respaldos</button>
+  <button data-t="registro">Registro</button>
+</nav>
+<main>
+<section id="luces" class="on">
+  <div class="row"><span class="k">Perfil a editar</span><select id="pf"></select><span></span></div>
+  <div class="trial">
+    <label><input type="checkbox" id="trial"> Modo prueba: deshacer solo después de</label>
+    <input type="number" id="trialsec" min="1" max="60" value="6" style="width:70px"> segundos
+  </div>
+  <div class="row"><span class="k">Efecto</span><select id="effect"></select><button class="btn" id="aEffect">Aplicar</button></div>
+  <div class="row"><span class="k">Brillo <b id="vBright"></b></span><input type="range" id="bright" min="0" max="4" step="1"><button class="btn" id="aBright">Aplicar</button></div>
+  <div class="row"><span class="k">Velocidad <b id="vSpeed"></b></span><input type="range" id="speed" min="0" max="4" step="1"><button class="btn" id="aSpeed">Aplicar</button></div>
+  <div class="row"><span class="k">Color personalizado <span class="tag">experimental</span></span><input type="color" id="color" value="#ff0000"><button class="btn" id="aColor">Aplicar</button></div>
+  <p class="note">El color solo lo usan algunos efectos (por ejemplo el fijo). El efecto de fábrica, "trail", lo ignora.
+  Los nombres de los efectos vienen del programa de Windows, traducidos por máquina.
+  El sentido del brillo (4 = máximo) y de la velocidad (4 = tope del slider) es una deducción, no está confirmado.</p>
+</section>
+
+<section id="teclas">
+  <div class="row"><span class="k">Perfil</span><select id="kpf"></select><span></span></div>
+  <div class="kb" id="kb"></div>
+  <p class="note">Haz clic en una tecla, o <b>presiona la tecla física</b>, para seleccionarla y cambiarla. <b>Fn + tecla no se puede cambiar aquí</b>: esas combinaciones las genera el firmware del teclado.
+  Cambiar teclas es experimental: guarda un respaldo antes y lo deshace si la verificación falla.</p>
+  <div class="editor" id="editor" hidden>
+    <div class="row"><span class="k">Tecla seleccionada</span><b id="selName"></b><span></span></div>
+    <div class="row"><span class="k">Nueva acción</span>
+      <span><select id="atype"><option value="key">Tecla</option><option value="media">Multimedia</option><option value="mod">Modificador</option><option value="none">Ninguna</option></select>
+      <select id="aval"></select></span>
+      <button class="btn" id="aMap">Aplicar</button></div>
+  </div>
+</section>
+
+<section id="perfiles"><div class="cards" id="cards"></div>
+  <p class="note">Cambiar el perfil activo es experimental.</p></section>
+
+<section id="respaldos">
+  <button class="btn" id="aBackup">Crear respaldo ahora</button>
+  <ul class="bk" id="bk"></ul>
+  <p class="note">Restaurar vuelve el teclado al estado guardado en ese archivo (experimental). Los respaldos están en la carpeta <code>backups/</code>.</p>
+</section>
+
+<section id="registro"><pre id="log">(aquí aparece lo que hace la herramienta)</pre></section>
+</main>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const token = new URLSearchParams(location.search).get("t") || "";
+const $ = id => document.getElementById(id);
+let state = null, keys = null, sel = null;
+
+async function api(path, body) {
+  const opt = body === undefined ? {headers: {"X-K530-Token": token}}
+    : {method: "POST", headers: {"X-K530-Token": token, "Content-Type": "application/json"}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() => ({error: "respuesta no válida"}));
+  if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+  return data;
+}
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.className = "", 3500);
+}
+function log(text) {
+  const el = $("log"); if (el.dataset.empty !== "no") { el.textContent = ""; el.dataset.empty = "no"; }
+  el.textContent += new Date().toLocaleTimeString() + "\n" + text.trim() + "\n\n"; el.scrollTop = el.scrollHeight;
+}
+function busy(on) { document.querySelectorAll("button, select, input").forEach(e => { if (e.id !== "exp") e.disabled = on; }); }
+function profileSel() { const v = $("pf").value; return v === "" ? undefined : Number(v); }
+
+async function write(name, body, o = {}) {
+  if (o.experimental && !$("exp").checked) { toast("Es experimental: activa la casilla de arriba para permitirlo.", true); return; }
+  if (o.confirm && !confirm(o.confirm)) return;
+  body.experimental = $("exp").checked;
+  if (o.trial && $("trial").checked) body.try_seconds = Number($("trialsec").value);
+  busy(true);
+  try {
+    const res = await api("/api/" + name, body);
+    log(res.log || "(sin salida)");
+    toast(res.ok ? (body.try_seconds ? "Probado y deshecho" : "Listo") : "Falló: revisa el Registro", !res.ok);
+  } catch (e) { toast(e.message, true); log("error: " + e.message); }
+  finally { busy(false); await refresh(); }
+}
+
+function fill(sel, items, current) {
+  sel.textContent = "";
+  for (const [value, label] of items) { const o = document.createElement("option"); o.value = value; o.textContent = label; sel.appendChild(o); }
+  if (current !== undefined) sel.value = current;
+}
+function cur() { return state.profiles[profileSel() ?? state.active_profile]; }
+
+function render() {
+  $("usb").textContent = "USB " + state.usb_id; $("usb").className = "pill on";
+  $("active").textContent = "perfil activo " + state.active_profile;
+  const keep = $("pf").value;
+  fill($("pf"), [["", "el activo (" + state.active_profile + ")"], ...state.profiles.map(p => [String(p.profile), "perfil " + p.profile])], keep);
+  fill($("effect"), state.effects.map(e => [String(e.n), e.n + " · " + e.slug + " — " + e.name + (e.supported ? (e.tested ? "  ✓" : "  (experimental)") : "  (no disponible)")]));
+  for (const o of $("effect").options) if (!state.effects.find(e => String(e.n) === o.value).supported) o.disabled = true;
+  const c = cur();
+  $("effect").value = String(c.effect);
+  $("bright").value = c.brightness <= state.level_max ? c.brightness : 0; $("vBright").textContent = $("bright").value + "/" + state.level_max;
+  $("speed").value = c.speed ?? 0; $("vSpeed").textContent = $("speed").value + "/" + state.level_max;
+  $("color").value = c.color;
+  const cards = $("cards"); cards.textContent = "";
+  for (const p of state.profiles) {
+    const d = document.createElement("div"); d.className = "card" + (p.profile === state.active_profile ? " act" : "");
+    const h = document.createElement("h3"); h.textContent = "Perfil " + p.profile + (p.profile === state.active_profile ? " (activo)" : ""); d.appendChild(h);
+    for (const t of ["Efecto: " + p.effect_name, "Brillo: " + p.brightness + "/" + state.level_max, "Velocidad: " + (p.speed === null ? "fuera de rango" : p.speed + "/" + state.level_max)]) { const q = document.createElement("p"); q.textContent = t; d.appendChild(q); }
+    const q = document.createElement("p"); const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = p.color; q.append("Color guardado: ", sw, " " + p.color); d.appendChild(q);
+    if (p.profile !== state.active_profile) { const b = document.createElement("button"); b.className = "btn sec"; b.textContent = "Activar este perfil"; b.onclick = () => write("profile", {number: p.profile}, {experimental: true, confirm: "¿Cambiar el perfil activo a " + p.profile + "?"}); d.appendChild(b); }
+    cards.appendChild(d);
+  }
+  const bk = $("bk"); bk.textContent = "";
+  if (!state.backups.length) { const li = document.createElement("li"); li.textContent = "(todavía no hay respaldos)"; bk.appendChild(li); }
+  for (const name of state.backups) {
+    const li = document.createElement("li"); const s = document.createElement("span"); s.textContent = name; li.appendChild(s);
+    const b = document.createElement("button"); b.className = "btn sec"; b.textContent = "Restaurar";
+    b.onclick = () => write("restore", {file: name}, {experimental: true, confirm: "¿Restaurar el teclado a este respaldo?\n" + name});
+    li.appendChild(b); bk.appendChild(li);
+  }
+  fill($("kpf"), state.profiles.map(p => [String(p.profile), "perfil " + p.profile]), $("kpf").value || String(state.active_profile));
+}
+
+function label(s) {
+  if (s.kind === "fn") return "Fn";
+  if (s.text === "(no key)") return "·";
+  return s.text.replace(/^key /, "").replace(/^modifier /, "").replace(/^media /, "♪ ");
+}
+async function loadKeys() {
+  keys = await api("/api/keymap?profile=" + $("kpf").value);
+  const kb = $("kb"); kb.textContent = "";
+  const used = new Map(keys.slots.map(s => [s.idx, s]));
+  for (let i = 0; i < 126; i++) {
+    const b = document.createElement("button"); const s = used.get(i);
+    if (!s) { b.style.visibility = "hidden"; b.disabled = true; kb.appendChild(b); continue; }
+    b.textContent = label(s); b.title = "posición " + s.idx + ": " + s.text + " (" + s.hex + ")";
+    b.className = (s.kind === "modifier" ? "mod " : "") + (s.kind === "fn" ? "fn " : "") + (sel === s.idx ? "sel" : "");
+    b.onclick = () => selectSlot(s);
+    kb.appendChild(b);
+  }
+}
+function selectSlot(s) { sel = s.idx; $("editor").hidden = false; $("selName").textContent = "posición " + s.idx + ": " + s.text; loadKeys(); }
+// Pressing a physical key selects its slot: the browser reports which key it was.
+const KEYNAMES = {Enter:"enter",Escape:"esc",Backspace:"backspace",Tab:"tab",Space:"space",Minus:"-",Equal:"=",BracketLeft:"[",BracketRight:"]",Backslash:"\\",Semicolon:";",Quote:"'",Backquote:"`",Comma:",",Period:".",Slash:"/",CapsLock:"capslock",Delete:"delete",Home:"home",End:"end",PageUp:"pageup",PageDown:"pagedown",Insert:"insert",ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",PrintScreen:"printscreen",ScrollLock:"scrolllock",Pause:"pause",ContextMenu:"menu",NumLock:"numlock"};
+const MODKEYS = {ControlLeft:"LCtrl",ShiftLeft:"LShift",AltLeft:"LAlt",MetaLeft:"LWin",ControlRight:"RCtrl",ShiftRight:"RShift",AltRight:"RAlt",MetaRight:"RWin"};
+function slotText(code) {
+  if (MODKEYS[code]) return "modifier " + MODKEYS[code];
+  if (/^Key[A-Z]$/.test(code)) return "key " + code[3].toLowerCase();
+  if (/^Digit\d$/.test(code)) return "key " + code[5];
+  if (/^F\d{1,2}$/.test(code)) return "key " + code.toLowerCase();
+  return KEYNAMES[code] ? "key " + KEYNAMES[code] : null;
+}
+document.addEventListener("keydown", e => {
+  if (!$("teclas").classList.contains("on") || !keys || e.ctrlKey && e.code === "KeyR") return;
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  const text = slotText(e.code), s = text && keys.slots.find(x => x.text === text);
+  if (s) { e.preventDefault(); selectSlot(s); }
+});
+function fillValues() {
+  const t = $("atype").value, o = state.options;
+  const list = t === "key" ? o.keys : t === "media" ? o.media : t === "mod" ? o.modifiers : [];
+  fill($("aval"), list.map(x => [x, x])); $("aval").hidden = t === "none";
+}
+async function refresh() {
+  try {
+    state = await api("/api/state"); $("nodev").style.display = "none"; render();
+    if ($("atype").dataset.ready !== "y") { $("atype").dataset.ready = "y"; fillValues(); }
+    if ($("teclas").classList.contains("on")) await loadKeys();
+  } catch (e) { $("usb").textContent = "sin conexión"; $("usb").className = "pill"; $("nodev").style.display = "block"; $("nodev").textContent = "No se pudo leer el teclado: " + e.message; }
+}
+
+$("tabs").onclick = e => { const t = e.target.dataset.t; if (!t) return;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b === e.target));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t));
+  if (t === "teclas") loadKeys(); };
+$("pf").onchange = render; $("kpf").onchange = () => { sel = null; $("editor").hidden = true; loadKeys(); };
+$("bright").oninput = () => $("vBright").textContent = $("bright").value + "/" + state.level_max;
+$("speed").oninput = () => $("vSpeed").textContent = $("speed").value + "/" + state.level_max;
+$("atype").onchange = fillValues;
+$("aEffect").onclick = () => { const n = Number($("effect").value); const e = state.effects.find(x => x.n === n);
+  write("effect", {effect: n, profile: profileSel()}, {experimental: !e.tested, trial: true}); };
+$("aBright").onclick = () => write("brightness", {level: Number($("bright").value), profile: profileSel()}, {trial: true});
+$("aSpeed").onclick = () => write("speed", {level: Number($("speed").value), profile: profileSel()}, {trial: true});
+$("aColor").onclick = () => write("color", {color: $("color").value, profile: profileSel()}, {experimental: true, trial: true});
+$("aBackup").onclick = () => write("backup", {});
+$("aMap").onclick = () => { if (sel === null) return; const t = $("atype").value;
+  const action = t === "none" ? "none" : (t === "key" ? "key:" : t === "media" ? "media:" : "mod:") + $("aval").value;
+  write("map", {target: String(sel), action, profile: Number($("kpf").value)}, {experimental: true, confirm: "¿Cambiar la posición " + sel + " a «" + action + "»?"}); };
+refresh();
+</script>
+</body>
+</html>
